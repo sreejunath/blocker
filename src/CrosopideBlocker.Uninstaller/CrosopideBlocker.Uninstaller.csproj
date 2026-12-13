@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\CrosopideBlocker.GUI\Assets\app.ico</ApplicationIcon>
+    <AssemblyName>CrosopideBlockerUninstaller</AssemblyName>
+    <Company>Crosopide Technologies</Company>
+    <Product>Crosopide Blocker Uninstaller</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CrosopideBlocker.Core\CrosopideBlocker.Core.csproj" />
+  </ItemGroup>
+</Project>

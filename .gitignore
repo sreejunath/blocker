@@ -1,0 +1,12 @@
+# .NET / Visual Studio
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+*.cache
+*.db
+*.log
+TestResults/
+packages/
