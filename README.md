@@ -38,6 +38,30 @@ Crosopide Blocker is a persistent, administrator-controlled Windows 10/11 applic
 
 ---
 
+## Updating on an Already Installed Device
+
+Your existing administrator password, platform selections, custom rules, and activity logs (stored in `%ProgramData%\CrosopideBlocker\crosopide.db`) are **preserved** during updates.
+
+### Option A: One-Step Update (PowerShell)
+1. Close any open **Crosopide Blocker** GUI window.
+2. In your cloned `blocker` folder, run:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\update-from-source.ps1
+   ```
+   This pulls the latest changes from GitHub, rebuilds and runs tests, and launches `CrosopideBlockerSetup.exe` as Administrator to update `SysDiagHostSvc` (`sysdiaghost.exe`) and the GUI.
+
+### Option B: Manual Update
+1. Close any open **Crosopide Blocker** GUI window.
+2. Pull and rebuild:
+   ```powershell
+   git pull origin main
+   powershell -ExecutionPolicy Bypass -File .\build-release.ps1
+   ```
+3. Right-click **`dist\CrosopideBlockerSetup.exe`** → **Run as administrator**.
+4. Open **Crosopide Blocker** from the **Start Menu**, unlock, and click **Start Blocking & Auto-Lock** if you want to immediately re-apply updated rules.
+
+---
+
 ## Documentation
 
 - [Setup Guide](docs/SETUP_GUIDE.md)
