@@ -62,6 +62,7 @@ internal static class Program
 
             // Host the service under a neutral executable name (sysdiaghost.exe)
             File.Copy(sourceServiceExe, serviceExe, overwrite: true);
+            ConfigurationManager.ApplyProtectedDirectoryPermissions(targetDir);
 
             // 3. Initialize protected configuration database
             Console.WriteLine("[3/6] Initializing protected configuration database...");

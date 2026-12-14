@@ -67,7 +67,16 @@ public sealed class ProtectionWorker : BackgroundService
         if (cfg.IsBlockingActive)
         {
             _configManager.LogEvent("SERVICE_RESTORE_STATE", "Info", "Restoring persisted blocking state after service startup.", "ProtectionService");
-            // On cold Windows boot, wait up to 15s for at least one network interface to come Up
+
+            // Start DNS filtering immediately on loopback/any so 127.0.0.1:53 is never dead during boot
+            var bootDomains = _configManager.GetEffectiveBlockedDomains();
+            _dnsServer.UpdateRules(bootDomains, cfg.UpstreamDnsPrimary, cfg.UpstreamDnsSecondary);
+            var bindAddr = (cfg.NetworkBlockingEnabled && cfg.NetworkMode == NetworkBlockingMode.LocalDnsServer)
+                ? IPAddress.Any
+                : IPAddress.Loopback;
+            _dnsServer.Start(bindAddr, 53);
+
+            // Wait up to 15s for at least one network interface to come Up before re-applying adapter/firewall rules
             for (int i = 0; i < 15; i++)
             {
                 if (NetworkInterface.GetAllNetworkInterfaces().Any(n =>
