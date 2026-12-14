@@ -79,6 +79,11 @@ public sealed class ProtectionWorker : BackgroundService
             }
             await ApplyConfiguredBlockingAsync(cfg);
         }
+        else
+        {
+            // Self-heal: if blocking is inactive, ensure no adapter is left stuck on 127.0.0.1 / ::1
+            DeviceBlockingEngine.EnsureAdaptersNotStuckOnLoopbackDns();
+        }
 
         // Re-apply DNS & blocking state if network adapter reconnects or Windows wakes from sleep
         NetworkChange.NetworkAddressChanged += async (_, _) =>

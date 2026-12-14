@@ -111,6 +111,10 @@ public sealed class DeviceBlockingEngine
             RedirectAdaptersToLocalhostDns();
             ruleCount++;
         }
+        else
+        {
+            EnsureAdaptersNotStuckOnLoopbackDns();
+        }
 
         // 5. Terminate currently running blocked apps
         EnforceBlockedProcesses(blockedExecutables);
@@ -433,11 +437,30 @@ public sealed class DeviceBlockingEngine
         SaveDnsBackup(backup);
     }
 
+    public static void EnsureAdaptersNotStuckOnLoopbackDns()
+    {
+        if (!PrivilegeHelper.IsElevated()) return;
+        try
+        {
+            var adapters = NetworkInterface.GetAllNetworkInterfaces()
+                .Where(n => n.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
+                            n.NetworkInterfaceType != NetworkInterfaceType.Tunnel);
+
+            foreach (var nic in adapters)
+            {
+                var dnsList = nic.GetIPProperties().DnsAddresses.Select(a => a.ToString()).ToList();
+                if (dnsList.Contains("127.0.0.1"))
+                    PrivilegeHelper.RunProcess("netsh", $"interface ip set dns name=\"{nic.Name}\" source=dhcp");
+                if (dnsList.Contains("::1"))
+                    PrivilegeHelper.RunProcess("netsh", $"interface ipv6 set dns name=\"{nic.Name}\" source=dhcp");
+            }
+        }
+        catch { }
+    }
+
     private static void RestoreAdapterDnsSettings()
     {
         var backup = LoadDnsBackup();
-        if (backup.Count == 0) return;
-
         foreach (var kvp in backup)
         {
             string adapter = kvp.Key;
@@ -459,6 +482,8 @@ public sealed class DeviceBlockingEngine
         }
 
         try { File.Delete(DnsBackupPath); } catch { }
+        // Safety net: ensure no adapter remains pointed to 127.0.0.1 / ::1 even if backup was missing
+        EnsureAdaptersNotStuckOnLoopbackDns();
     }
 
     private static Dictionary<string, List<string>> LoadDnsBackup()
